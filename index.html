@@ -812,6 +812,12 @@ function renderStage(){
 
 /* ---------- Arranque ---------- */
 (function init(){
+  /* Si la página ya está publicada, ella misma sabe su link. */
+  if (!org.url.trim() && /^https?:$/.test(location.protocol)){
+    org.url = location.origin + location.pathname;
+    $('evUrl').value = org.url;
+    saveOrg();
+  }
   renderOrg();
   var fromHash = null;
   try {
