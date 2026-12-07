@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Intercambio Familiar</title>
+<style>
+/* Una sola columna para celular. Papel picado arriba; el papelito doblado es el único momento protagonista. */
+:root{
+  --bg:#F1F5EF; --surface:#FFFFFF; --ink:#15241C; --muted:#56675D; --line:#D3DCD4;
+  --red:#C4283A; --on-red:#FFFFFF; --green:#1E5B40; --gold:#D8962A; --on-gold:#1E1606;
+  --focus:#1E5B40; --paper:#FFFBF1; --paper-ink:#2B2218; --paper-muted:#6A5C44;
+  --paper-line:#E4D9BF; --paper-shadow:rgba(21,36,28,.22);
+  --err:#A31D2B; --err-bg:#FBE4E6; --warn:#6B3F05; --warn-bg:#FBEBD0; --ok-bg:#DCEBDF;
+  --font-display:"Bricolage Grotesque","Avenir Next","Trebuchet MS",system-ui,sans-serif;
+  --font-body:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-hand:Caveat,"Bradley Hand","Segoe Print","Comic Sans MS",cursive;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1813; --surface:#16231C; --ink:#E7F0E9; --muted:#9BB0A3; --line:#2B3D32;
+    --red:#CF3548; --green:#7CCBA0; --gold:#E7B04F; --focus:#7CCBA0;
+    --paper:#F3ECDA; --paper-line:#DDD2B6; --paper-shadow:rgba(0,0,0,.55);
+    --err:#FF9AA4; --err-bg:#3B151A; --warn:#F2D49B; --warn-bg:#3A2A0C; --ok-bg:#1C3326;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1813; --surface:#16231C; --ink:#E7F0E9; --muted:#9BB0A3; --line:#2B3D32;
+  --red:#CF3548; --green:#7CCBA0; --gold:#E7B04F; --focus:#7CCBA0;
+  --paper:#F3ECDA; --paper-line:#DDD2B6; --paper-shadow:rgba(0,0,0,.55);
+  --err:#FF9AA4; --err-bg:#3B151A; --warn:#F2D49B; --warn-bg:#3A2A0C; --ok-bg:#1C3326;
+  color-scheme:dark;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--font-body);
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+img{max-width:100%}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit;color:inherit}
+
+.garland{display:block;width:100%;height:58px}
+.garland .cord{stroke:var(--muted);stroke-width:1.5;fill:none}
+.garland .fa{fill:var(--red)} .garland .fb{fill:var(--green)} .garland .fc{fill:var(--gold)}
+.garland .cut{fill:var(--bg)}
+
+.wrap{
+  max-width:42rem;margin-inline:auto;padding-block:6px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+h1{font:800 clamp(2rem,8vw,2.9rem)/1.02 var(--font-display);letter-spacing:-.02em;margin:10px 0 0;text-wrap:balance}
+.sub{margin:.6rem 0 0;color:var(--muted);max-width:34ch}
+h2{font:800 1.45rem/1.15 var(--font-display);letter-spacing:-.01em;margin:0 0 .4rem;text-wrap:balance}
+.lead{margin:0;color:var(--muted);max-width:60ch}
+
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-block:22px 26px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.tab{appearance:none;border:0;background:transparent;color:var(--muted);font:600 .95rem var(--font-body);min-height:44px;padding:.6rem .5rem;border-radius:9px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+
+.stack{display:flex;flex-direction:column;gap:1.4rem}
+.stack.tight{gap:.9rem}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.9rem}
+.two>*{min-width:0}
+.sec{border-top:1px solid var(--line);padding-top:1.1rem}
+.sec-t{font:700 .78rem var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 .75rem}
+.count{margin-left:.4rem;color:var(--green);letter-spacing:.04em}
+
+.field{display:flex;flex-direction:column;gap:.35rem;min-width:0}
+label{font:600 .78rem var(--font-body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+input[type=text],textarea{width:100%;min-width:0;font-size:1rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:.7rem .8rem}
+textarea{resize:vertical;min-height:5rem}
+textarea[readonly]{font-size:.92rem;line-height:1.45}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.hint{font-size:.88rem;color:var(--muted);margin:0}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:46px;padding:.75rem 1.15rem;border-radius:10px;border:1.5px solid transparent;font:600 1rem var(--font-body);cursor:pointer}
+.btn-primary{background:var(--red);color:var(--on-red)}
+.btn-primary:hover:not(:disabled){filter:brightness(1.08)}
+.btn-quiet{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn-quiet:hover{border-color:var(--green)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-link{appearance:none;background:none;border:0;padding:.4rem 0;min-height:44px;color:var(--green);font:600 .95rem var(--font-body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.btn-mini{appearance:none;background:none;border:0;min-height:40px;padding:.4rem .55rem;color:var(--green);font:600 .9rem var(--font-body);cursor:pointer;border-radius:8px}
+.btn-mini:hover{text-decoration:underline;text-underline-offset:3px}
+.btn-sm{min-height:40px;padding:.5rem .85rem;font-size:.92rem}
+
+.msg{margin:0;padding:.65rem .8rem;border-radius:8px;font-size:.93rem}
+.msg-err{background:var(--err-bg);color:var(--err)}
+.note{margin:0;font-size:.92rem;color:var(--muted);max-width:60ch}
+.warnbox{background:var(--warn-bg);color:var(--warn);padding:.9rem 1rem;border-radius:10px;display:flex;flex-direction:column;gap:.7rem;font-size:.95rem}
+.warnbox p{margin:0}
+
+.people{list-style:none;margin:1rem 0 0;padding:0;border-top:1px solid var(--line)}
+.person{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25rem .75rem;align-items:start;padding:.75rem 0;border-bottom:1px solid var(--line)}
+.person b{font-weight:600;overflow-wrap:anywhere}
+.person p{margin:.15rem 0 0;color:var(--muted);font-size:.92rem;overflow-wrap:anywhere}
+.person .acts{display:flex;gap:.1rem}
+.empty{margin:1rem 0 0}
+
+.summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem 1rem;padding:.85rem 1rem;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.summary .meta{color:var(--muted);font-size:.95rem}
+.tag{font:700 .72rem var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--green)}
+.tag-demo{background:var(--gold);color:var(--on-gold);padding:.15rem .55rem;border-radius:999px}
+
+/* Tarjetas de envío, una por persona */
+.sends{list-style:none;margin:1rem 0 0;padding:0;display:flex;flex-direction:column;gap:.9rem}
+.send{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:.9rem 1rem;display:flex;flex-direction:column;gap:.6rem;min-width:0}
+.send.sent{background:var(--ok-bg)}
+.send-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem .8rem}
+.send-name{font:700 1.1rem var(--font-display);overflow-wrap:anywhere;margin:0}
+.send-chk{display:inline-flex;align-items:center;gap:.4rem;font:600 .85rem var(--font-body);color:var(--muted);text-transform:none;letter-spacing:0;cursor:pointer;min-height:40px}
+.send-chk input{width:18px;height:18px;accent-color:var(--green)}
+.send pre{margin:0;font:inherit;font-size:.9rem;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted)}
+.send .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+
+.hello{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem 1rem;margin-bottom:1rem}
+.hello-t{font:800 1.7rem/1.1 var(--font-display);margin:0;overflow-wrap:anywhere}
+
+.fold{
+  position:relative;display:flex;align-items:center;justify-content:center;text-align:center;
+  width:100%;max-width:20rem;aspect-ratio:3/2;padding:1rem;border:0;border-radius:6px;cursor:pointer;
+  color:var(--paper-ink);
+  background:
+    linear-gradient(90deg,transparent calc(33.33% - .5px),var(--paper-line) calc(33.33% - .5px),var(--paper-line) calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),var(--paper-line) calc(66.66% - .5px),var(--paper-line) calc(66.66% + .5px),transparent calc(66.66% + .5px)),
+    linear-gradient(180deg,rgba(255,255,255,.5),rgba(0,0,0,.05)),
+    var(--paper);
+  box-shadow:0 1px 0 var(--paper-line),0 14px 26px -12px var(--paper-shadow);
+  transform:rotate(-2deg);transition:transform .2s ease;
+}
+.fold:hover{transform:rotate(-1deg) translateY(-2px)}
+.fold::after{content:"";position:absolute;right:14px;bottom:12px;width:16px;height:16px;border-radius:50%;background:var(--red)}
+.fold span{font:700 1.75rem/1.1 var(--font-hand);overflow-wrap:anywhere}
+.fold[aria-busy="true"]{cursor:progress}
+
+.slip{
+  position:relative;max-width:26rem;padding:1.6rem 1.4rem 1.3rem;border-radius:4px;color:var(--paper-ink);background:var(--paper);
+  box-shadow:0 1px 0 var(--paper-line),0 18px 30px -14px var(--paper-shadow);
+  transform:rotate(-1.2deg);transform-origin:top center;
+  animation:unfold .6s cubic-bezier(.2,.8,.2,1) both;
+}
+.slip::before{content:"";position:absolute;top:-10px;left:1.4rem;width:4.6rem;height:1.3rem;background:var(--gold);opacity:.6;transform:rotate(-3deg)}
+.slip:focus{outline:none}
+.slip-k{margin:0;font:700 .72rem var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--paper-muted)}
+.slip-name{margin:.1rem 0 1.1rem;font:700 clamp(2.3rem,10vw,3.2rem)/1 var(--font-hand);overflow-wrap:anywhere}
+.slip-ideas{margin:.2rem 0 1rem;font:600 1.45rem/1.25 var(--font-hand);overflow-wrap:anywhere}
+.slip-foot{margin:0;padding-top:.7rem;border-top:1px dashed var(--paper-line);font-size:.9rem;color:var(--paper-muted)}
+@keyframes unfold{
+  from{clip-path:inset(0 -40px 100% -40px);transform:rotate(-1.2deg) scaleY(.55)}
+  to{clip-path:inset(-40px);transform:rotate(-1.2deg) scaleY(1)}
+}
+.after-slip{display:flex;flex-direction:column;align-items:flex-start;gap:.7rem;margin-top:1.3rem}
+
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:calc(100% - 32px);padding:.65rem 1rem;border-radius:999px;background:var(--ink);color:var(--bg);font:600 .92rem var(--font-body);text-align:center;z-index:20}
+
+@media (prefers-reduced-motion: reduce){ .slip{animation:none} .fold{transition:none} }
+</style>
+</head>
+<body>
+
+<svg id="garland" class="garland" aria-hidden="true" focusable="false"></svg>
+
+<div class="wrap">
+  <header>
+    <h1>Intercambio Familiar</h1>
+    <p class="sub">Sorteo de regalos sin cuentas y sin papelitos que se pierden.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Qué quieres hacer">
+    <button class="tab" role="tab" id="tab-draw" aria-controls="view-draw" aria-selected="true" type="button">Mi papelito</button>
+    <button class="tab" role="tab" id="tab-org" aria-controls="view-org" aria-selected="false" tabindex="-1" type="button">Organizar</button>
+  </div>
+
+  <!-- ====== Participante ====== -->
+  <section id="view-draw" role="tabpanel" aria-labelledby="tab-draw">
+    <div id="drawEntry" class="stack">
+      <div>
+        <h2>Pega tu código</h2>
+        <p class="lead">Quien organiza te manda un link solo para ti. Si lo tocas, tu papelito se abre solo. Si no, pega aquí el mensaje que te llegó.</p>
+      </div>
+      <div class="field">
+        <label for="codeIn">Tu código</label>
+        <textarea id="codeIn" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="IF2-…"></textarea>
+      </div>
+      <p id="codeErr" class="msg msg-err" role="alert" hidden></p>
+      <div class="row">
+        <button id="openBtn" class="btn btn-primary" type="button">Abrir mi papelito</button>
+        <button id="demoBtn" class="btn-link" type="button">Ver un ejemplo</button>
+      </div>
+      <p class="note">¿Organizas tú? <button id="toOrg" class="btn-link" type="button">Arma el sorteo</button></p>
+    </div>
+
+    <div id="drawStage" class="stack" hidden></div>
+  </section>
+
+  <!-- ====== Organizador ====== -->
+  <section id="view-org" role="tabpanel" aria-labelledby="tab-org" hidden>
+    <div id="orgEditor" class="stack">
+      <div>
+        <h2>Arma el sorteo</h2>
+        <p class="lead">Pídele a cada quien su nombre y dos o tres ideas de regalo dentro del presupuesto. Tú las anotas aquí y la página reparte.</p>
+      </div>
+
+      <div class="sec">
+        <h3 class="sec-t">Datos del intercambio</h3>
+        <div class="stack tight">
+          <div class="two">
+            <div class="field">
+              <label for="evBudget">Presupuesto</label>
+              <input id="evBudget" type="text" maxlength="40" autocomplete="off" placeholder="$800">
+            </div>
+            <div class="field">
+              <label for="evDate">Fecha</label>
+              <input id="evDate" type="text" maxlength="40" autocomplete="off" placeholder="24 de diciembre">
+            </div>
+          </div>
+          <div class="field">
+            <label for="evUrl">Link público de esta página</label>
+            <input id="evUrl" type="text" autocomplete="off" spellcheck="false" placeholder="https://tuusuario.github.io/intercambio/">
+            <p class="hint">El que te da GitHub. Va dentro del link que recibe cada quien, así que ponlo antes de mandar los mensajes.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h3 class="sec-t">Participantes <span id="personCount" class="count"></span></h3>
+        <form id="addForm" class="stack tight" novalidate>
+          <div class="field">
+            <label for="pName">Nombre</label>
+            <input id="pName" type="text" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="Tía Lupe">
+          </div>
+          <div class="field">
+            <label for="pIdeas">Ideas de regalo</label>
+            <textarea id="pIdeas" rows="2" maxlength="160" placeholder="Pantuflas, una bufanda, chocolates"></textarea>
+          </div>
+          <p id="addErr" class="msg msg-err" role="alert" hidden></p>
+          <div class="row">
+            <button id="addBtn" class="btn btn-primary" type="submit">Agregar</button>
+            <button id="cancelEdit" class="btn btn-quiet" type="button" hidden>Cancelar</button>
+          </div>
+        </form>
+        <p id="emptyPeople" class="note empty">Todavía no hay nadie. Agrega a la primera persona arriba.</p>
+        <ul id="personList" class="people" hidden></ul>
+      </div>
+
+      <div class="sec">
+        <h3 class="sec-t">Sorteo</h3>
+        <div class="stack tight">
+          <p id="makeHint" class="note"></p>
+          <div class="row"><button id="makeBtn" class="btn btn-primary" type="button">Hacer el sorteo</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="orgDone" class="stack" hidden>
+      <div>
+        <h2>Listo, ya repartí</h2>
+        <p class="lead">Manda cada mensaje <strong>en privado</strong> a su persona, no al grupo. Cada link abre solo ese papelito.</p>
+      </div>
+      <div id="doneSummary"></div>
+      <p id="urlWarn" class="msg msg-err" role="alert" hidden></p>
+      <ul id="sendList" class="sends"></ul>
+      <div class="warnbox">
+        <button id="changeBtn" class="btn-link" type="button">Cambiar la lista de participantes</button>
+        <div id="changeAsk" class="stack tight" hidden>
+          <p>Si cambias la lista, los links de arriba dejan de servir y hay que volver a mandarlos todos.</p>
+          <div class="row">
+            <button id="changeYes" class="btn btn-quiet" type="button">Sí, cambiar la lista</button>
+            <button id="changeNo" class="btn-link" type="button">Mejor no</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ==== PURE:START ==== */
+var PREFIX = 'IF2-';
+var SEP = '\u001f';
+var MIN_PEOPLE = 3;
+var MAX_PEOPLE = 30;
+
+function sfc32(a, b, c, d){
+  return function(){
+    a |= 0; b |= 0; c |= 0; d |= 0;
+    var t = (a + b | 0) + d | 0;
+    d = d + 1 | 0;
+    a = b ^ b >>> 9;
+    b = c + (c << 3) | 0;
+    c = (c << 21 | c >>> 11);
+    c = c + t | 0;
+    return (t >>> 0) / 4294967296;
+  };
+}
+
+/* Un solo ciclo: cada quien le regala al siguiente del orden mezclado.
+   Nadie se toca a sí mismo, nadie se repite, nadie se queda sin opción. */
+function assignTargets(n, seed){
+  var rnd = sfc32(seed[0], seed[1], seed[2], seed[3]);
+  var i, j, t;
+  for (i = 0; i < 12; i++) rnd();
+  var order = [];
+  for (i = 0; i < n; i++) order.push(i);
+  for (i = n - 1; i > 0; i--){
+    j = Math.floor(rnd() * (i + 1));
+    t = order[i]; order[i] = order[j]; order[j] = t;
+  }
+  var target = new Array(n);
+  for (i = 0; i < n; i++) target[order[i]] = order[(i + 1) % n];
+  return target;
+}
+
+function fnv4(str){
+  var h = 0x811c9dc5;
+  for (var i = 0; i < str.length; i++){
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return ('0000' + (h & 0xffff).toString(16)).slice(-4);
+}
+
+function toB64url(bytes){
+  var s = '';
+  for (var i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function fromB64url(str){
+  str = str.replace(/-/g, '+').replace(/_/g, '/');
+  while (str.length % 4) str += '=';
+  var bin = atob(str);
+  var out = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+/* Un papelito = solo lo de UNA persona: para quién es, a quién le toca,
+   las ideas de esa persona, presupuesto y fecha. Nada del resto del grupo. */
+function packSlip(s){
+  var body = [s.me, s.to, s.ideas || '', s.budget || '', s.date || ''].join(SEP);
+  var b64 = toB64url(new TextEncoder().encode(body));
+  return PREFIX + b64 + '.' + fnv4(body);
+}
+
+function parseSlip(token){
+  var dot = token.lastIndexOf('.');
+  if (dot < PREFIX.length + 1) return null;
+  var sum = token.slice(dot + 1);
+  if (!/^[0-9a-f]{4}$/.test(sum)) return null;
+  var body;
+  try { body = new TextDecoder('utf-8', { fatal: true }).decode(fromB64url(token.slice(PREFIX.length, dot))); }
+  catch (e) { return null; }
+  if (fnv4(body) !== sum) return null;
+  var parts = body.split(SEP);
+  if (parts.length !== 5) return null;
+  if (!parts[0].trim() || !parts[1].trim()) return null;
+  if (parts[0].length > 60 || parts[1].length > 60 || parts[2].length > 300) return null;
+  return { me: parts[0], to: parts[1], ideas: parts[2], budget: parts[3], date: parts[4], code: token };
+}
+
+/* Acepta el código suelto, el mensaje entero de WhatsApp o el link completo. */
+function readSlip(text){
+  var raw = String(text || '');
+  if (raw.indexOf(PREFIX) < 0) return { ok: false, reason: 'missing' };
+  var tries = [];
+  var m = raw.match(/IF2-[A-Za-z0-9_-]+\.[0-9a-f]{4}/);
+  if (m) tries.push(m[0]);
+  var squashed = raw.slice(raw.indexOf(PREFIX)).replace(/\s+/g, '');
+  var m2 = squashed.match(/^IF2-[A-Za-z0-9_-]+\.[0-9a-f]{4}/);
+  if (m2 && tries.indexOf(m2[0]) < 0) tries.push(m2[0]);
+  for (var i = 0; i < tries.length; i++){
+    var s = parseSlip(tries[i]);
+    if (s) return { ok: true, slip: s };
+  }
+  return { ok: false, reason: 'broken' };
+}
+
+function slipLink(base, code){
+  var b = String(base || '').trim();
+  if (!b) return '';
+  b = b.split('#')[0];
+  return b + '#' + code;
+}
+
+function slipMessage(base, slip){
+  var link = slipLink(base, slip.code);
+  var lines = ['Intercambio familiar: esto es solo para ti, ' + slip.me + '. No lo reenvíes.', ''];
+  if (link) lines.push('Abre tu papelito aquí:', link);
+  else lines.push('Abre la página del intercambio, ve a "Mi papelito" y pega esto:', slip.code);
+  var extra = [];
+  if (slip.budget) extra.push('Presupuesto: ' + slip.budget);
+  if (slip.date) extra.push(slip.date);
+  if (extra.length){ lines.push(''); lines.push(extra.join(' · ')); }
+  return lines.join('\n');
+}
+/* ==== PURE:END ==== */
+
+var KEY_ORG = 'ifam2.org';
+
+function $(id){ return document.getElementById(id); }
+function clear(n){ while (n.firstChild) n.removeChild(n.firstChild); }
+function el(tag, props, kids){
+  var n = document.createElement(tag);
+  if (props) for (var k in props){
+    if (!Object.prototype.hasOwnProperty.call(props, k)) continue;
+    var v = props[k];
+    if (v === false || v == null) continue;
+    if (k === 'class') n.className = v;
+    else if (k === 'text') n.textContent = v;
+    else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  (kids || []).forEach(function(c){
+    if (c == null) return;
+    n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+  });
+  return n;
+}
+function focusSoon(id){ setTimeout(function(){ var n = $(id); if (n) n.focus(); }, 0); }
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+var store = {
+  get: function(k){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
+  set: function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+var toastTimer;
+function toast(msg){
+  var t = $('toast');
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.hidden = true; }, 2800);
+}
+function legacyCopy(text){
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+  document.body.appendChild(ta);
+  ta.select();
+  try { ta.setSelectionRange(0, text.length); } catch (e) {}
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e2) {}
+  document.body.removeChild(ta);
+  return ok;
+}
+function copyText(text, okMsg){
+  var fail = function(){
+    if (legacyCopy(text)) toast(okMsg);
+    else toast('No se pudo copiar solo. Selecciona el texto y cópialo a mano.');
+  };
+  try { navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fail); }
+  catch (e) { fail(); }
+}
+function randomSeed(){
+  var out = [], i;
+  try {
+    var a = new Uint32Array(4);
+    crypto.getRandomValues(a);
+    for (i = 0; i < 4; i++) out.push(a[i]);
+  } catch (e) {
+    for (i = 0; i < 4; i++) out.push(Math.floor(Math.random() * 4294967296));
+  }
+  return out;
+}
+
+/* Papel picado */
+(function garland(){
+  var cls = ['fa', 'fb', 'fc'];
+  var out = '<defs><pattern id="pp" width="186" height="58" patternUnits="userSpaceOnUse"><line class="cord" x1="0" y1="4" x2="186" y2="4"/>';
+  for (var k = 0; k < 3; k++){
+    var x = k * 62 + 4, w = 54, d = 'M' + x + ' 6H' + (x + w) + 'V38';
+    for (var t = 0; t < 6; t++) d += 'L' + (x + w - t * 9 - 4.5) + ' 47L' + (x + w - (t + 1) * 9) + ' 38';
+    d += 'Z';
+    out += '<path class="' + cls[k] + '" d="' + d + '"/>';
+    var cx = x + w / 2;
+    out += '<circle class="cut" cx="' + cx + '" cy="20" r="5.5"/>';
+    [[-17, 13], [17, 13], [-17, 29], [17, 29]].forEach(function(p){
+      var px = cx + p[0], py = p[1];
+      out += '<path class="cut" d="M' + px + ' ' + (py - 3.6) + 'L' + (px + 3.6) + ' ' + py + 'L' + px + ' ' + (py + 3.6) + 'L' + (px - 3.6) + ' ' + py + 'Z"/>';
+    });
+    [-8, 0, 8].forEach(function(dx){ out += '<circle class="cut" cx="' + (cx + dx) + '" cy="33" r="1.8"/>'; });
+  }
+  out += '</pattern></defs><rect width="100%" height="58" fill="url(#pp)"/>';
+  $('garland').innerHTML = out;
+})();
+
+/* ---------- Pestañas ---------- */
+function showTab(name){
+  var isDraw = name !== 'organizar';
+  $('tab-draw').setAttribute('aria-selected', String(isDraw));
+  $('tab-org').setAttribute('aria-selected', String(!isDraw));
+  $('tab-draw').tabIndex = isDraw ? 0 : -1;
+  $('tab-org').tabIndex = isDraw ? -1 : 0;
+  $('view-draw').hidden = !isDraw;
+  $('view-org').hidden = isDraw;
+}
+$('tab-draw').addEventListener('click', function(){ showTab('sacar'); });
+$('tab-org').addEventListener('click', function(){ showTab('organizar'); });
+$('toOrg').addEventListener('click', function(){ showTab('organizar'); });
+['tab-draw', 'tab-org'].forEach(function(id){
+  $(id).addEventListener('keydown', function(e){
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    var to = id === 'tab-draw' ? 'organizar' : 'sacar';
+    showTab(to);
+    $(to === 'organizar' ? 'tab-org' : 'tab-draw').focus();
+  });
+});
+
+/* ---------- Organizador ---------- */
+function loadOrg(){
+  var o = store.get(KEY_ORG);
+  if (!o || typeof o !== 'object') o = {};
+  var people = Array.isArray(o.people) ? o.people.filter(function(p){
+    return p && typeof p.name === 'string' && p.name.trim();
+  }).map(function(p){
+    return { name: String(p.name).slice(0, 30), ideas: String(p.ideas || '').slice(0, 160) };
+  }).slice(0, MAX_PEOPLE) : [];
+  var slips = [];
+  if (Array.isArray(o.slips)){
+    for (var i = 0; i < o.slips.length; i++){
+      var s = typeof o.slips[i] === 'string' ? parseSlip(o.slips[i]) : null;
+      if (!s){ slips = []; break; }
+      slips.push(s);
+    }
+  }
+  return {
+    budget: String(o.budget || '').slice(0, 40),
+    date: String(o.date || '').slice(0, 40),
+    url: String(o.url || '').slice(0, 300),
+    people: people,
+    slips: slips,
+    sent: (o.sent && typeof o.sent === 'object') ? o.sent : {}
+  };
+}
+var org = loadOrg();
+var editing = -1;
+function saveOrg(){
+  store.set(KEY_ORG, {
+    budget: org.budget, date: org.date, url: org.url, people: org.people,
+    slips: org.slips.map(function(s){ return s.code; }), sent: org.sent
+  });
+}
+
+function norm(s){ return s.normalize ? s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase() : s.toLowerCase(); }
+function isDuplicate(name, ignoreIdx){
+  var n = norm(name);
+  return org.people.some(function(p, i){ return i !== ignoreIdx && norm(p.name) === n; });
+}
+function showAddErr(msg){ var e = $('addErr'); e.textContent = msg || ''; e.hidden = !msg; }
+
+function renderEditor(){
+  var list = $('personList');
+  clear(list);
+  org.people.forEach(function(p, i){
+    list.appendChild(el('li', { class: 'person' }, [
+      el('div', null, [ el('b', { text: p.name }), el('p', { text: p.ideas || 'Sin ideas todavía' }) ]),
+      el('div', { class: 'acts' }, [
+        el('button', { class: 'btn-mini', type: 'button', 'aria-label': 'Editar a ' + p.name, text: 'Editar', onclick: function(){ startEdit(i); } }),
+        el('button', { class: 'btn-mini', type: 'button', 'aria-label': 'Quitar a ' + p.name, text: 'Quitar', onclick: function(){ removePerson(i); } })
+      ])
+    ]));
+  });
+  var n = org.people.length;
+  list.hidden = n === 0;
+  $('emptyPeople').hidden = n !== 0;
+  $('personCount').textContent = n === 0 ? '' : (n === 1 ? '1 persona' : n + ' personas');
+  $('makeBtn').disabled = n < MIN_PEOPLE;
+  var hint;
+  if (n === 0) hint = 'Agrega al menos 3 personas para poder sortear.';
+  else if (n < MIN_PEOPLE){
+    var f = MIN_PEOPLE - n;
+    hint = (f === 1 ? 'Falta 1 persona más' : 'Faltan ' + f + ' personas más') + ' para poder sortear.';
+  } else hint = 'Cuando estén todos, sortea. Después queda fijo: si cambias la lista, hay que volver a mandar los links.';
+  $('makeHint').textContent = hint;
+}
+function startEdit(i){
+  editing = i;
+  $('pName').value = org.people[i].name;
+  $('pIdeas').value = org.people[i].ideas;
+  $('addBtn').textContent = 'Guardar cambios';
+  $('cancelEdit').hidden = false;
+  showAddErr('');
+  $('pName').focus();
+}
+function endEdit(){
+  editing = -1;
+  $('pName').value = ''; $('pIdeas').value = '';
+  $('addBtn').textContent = 'Agregar';
+  $('cancelEdit').hidden = true;
+  showAddErr('');
+}
+function removePerson(i){
+  org.people.splice(i, 1);
+  if (editing === i) endEdit(); else if (editing > i) editing--;
+  saveOrg(); renderEditor();
+}
+$('addForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var name = $('pName').value.replace(/\s+/g, ' ').trim();
+  var ideas = $('pIdeas').value.replace(/\s+/g, ' ').trim();
+  if (!name){ showAddErr('Escribe el nombre de la persona.'); $('pName').focus(); return; }
+  if (isDuplicate(name, editing)){
+    showAddErr('Ya hay alguien con ese nombre. Agrega una inicial, por ejemplo "Ana M.".');
+    $('pName').focus(); return;
+  }
+  if (editing < 0 && org.people.length >= MAX_PEOPLE){ showAddErr('El máximo es ' + MAX_PEOPLE + ' personas.'); return; }
+  if (editing >= 0) org.people[editing] = { name: name, ideas: ideas };
+  else org.people.push({ name: name, ideas: ideas });
+  endEdit(); saveOrg(); renderEditor(); $('pName').focus();
+});
+$('cancelEdit').addEventListener('click', endEdit);
+
+$('evBudget').value = org.budget;
+$('evDate').value = org.date;
+$('evUrl').value = org.url;
+$('evBudget').addEventListener('input', function(){ org.budget = this.value; saveOrg(); });
+$('evDate').addEventListener('input', function(){ org.date = this.value; saveOrg(); });
+$('evUrl').addEventListener('input', function(){ org.url = this.value; saveOrg(); if (org.slips.length) renderDone(); });
+
+$('makeBtn').addEventListener('click', function(){
+  if (org.people.length < MIN_PEOPLE) return;
+  var targets = assignTargets(org.people.length, randomSeed());
+  org.slips = org.people.map(function(p, i){
+    var other = org.people[targets[i]];
+    return parseSlip(packSlip({
+      me: p.name, to: other.name, ideas: other.ideas,
+      budget: org.budget.trim(), date: org.date.trim()
+    }));
+  });
+  org.sent = {};
+  saveOrg(); renderOrg();
+  window.scrollTo(0, 0);
+});
+
+function sendCard(slip, i){
+  var msg = slipMessage(org.url, slip);
+  var done = !!org.sent[slip.me];
+  var card = el('li', { class: 'send' + (done ? ' sent' : '') }, [
+    el('div', { class: 'send-top' }, [
+      el('p', { class: 'send-name', text: 'Para ' + slip.me }),
+      el('label', { class: 'send-chk' }, [
+        el('input', { type: 'checkbox', checked: done, onchange: function(){
+          if (this.checked) org.sent[slip.me] = 1; else delete org.sent[slip.me];
+          saveOrg(); renderDone();
+        } }),
+        'Ya lo mandé'
+      ])
+    ]),
+    el('pre', { text: msg }),
+    el('div', { class: 'acts' }, [
+      el('button', { class: 'btn btn-primary btn-sm', type: 'button', text: 'Copiar mensaje', onclick: function(){ copyText(msg, 'Mensaje de ' + slip.me + ' copiado'); } }),
+      el('button', { class: 'btn btn-quiet btn-sm', type: 'button', text: 'Solo el link', onclick: function(){
+        var l = slipLink(org.url, slip.code);
+        copyText(l || slip.code, l ? 'Link copiado' : 'Código copiado');
+      } })
+    ])
+  ]);
+  return card;
+}
+
+function renderDone(){
+  var box = $('doneSummary');
+  clear(box);
+  var bits = [org.slips.length + ' personas'];
+  if (org.budget.trim()) bits.push('Presupuesto ' + org.budget.trim());
+  if (org.date.trim()) bits.push(org.date.trim());
+  var pend = org.slips.filter(function(s){ return !org.sent[s.me]; }).length;
+  box.appendChild(el('div', { class: 'summary' }, [
+    el('span', { class: 'tag', text: pend === 0 ? 'Todos mandados' : 'Faltan ' + pend }),
+    el('span', { class: 'meta', text: bits.join(' · ') })
+  ]));
+  var warn = $('urlWarn');
+  if (!org.url.trim()){
+    warn.textContent = 'Todavía no pusiste el link público de la página, así que los mensajes llevan el código suelto en vez de un link. Ponlo arriba en "Cambiar la lista" o publica la página primero.';
+    warn.hidden = false;
+  } else warn.hidden = true;
+  var list = $('sendList');
+  clear(list);
+  org.slips.forEach(function(s, i){ list.appendChild(sendCard(s, i)); });
+  $('changeAsk').hidden = true;
+  $('changeBtn').hidden = false;
+}
+function renderOrg(){
+  var has = org.slips.length > 0;
+  $('orgEditor').hidden = has;
+  $('orgDone').hidden = !has;
+  if (has) renderDone(); else renderEditor();
+}
+$('changeBtn').addEventListener('click', function(){ $('changeAsk').hidden = false; $('changeBtn').hidden = true; focusSoon('changeNo'); });
+$('changeNo').addEventListener('click', function(){ $('changeAsk').hidden = true; $('changeBtn').hidden = false; focusSoon('changeBtn'); });
+$('changeYes').addEventListener('click', function(){
+  org.slips = []; org.sent = {};
+  saveOrg(); renderOrg(); focusSoon('pName');
+});
+
+/* ---------- Participante ---------- */
+var view = { slip: null, opened: false, seen: false, busy: false, demo: false };
+
+function showCodeErr(msg){ var e = $('codeErr'); e.textContent = msg || ''; e.hidden = !msg; }
+
+function useSlip(slip, demo){
+  view = { slip: slip, opened: false, seen: false, busy: false, demo: !!demo };
+  $('drawEntry').hidden = true;
+  $('drawStage').hidden = false;
+  showTab('sacar');
+  renderStage();
+}
+function backToEntry(){
+  view = { slip: null, opened: false, seen: false, busy: false, demo: false };
+  $('drawEntry').hidden = false;
+  $('drawStage').hidden = true;
+  clear($('drawStage'));
+  focusSoon('codeIn');
+}
+
+function tryInput(silent){
+  var text = $('codeIn').value;
+  if (!text.trim()){ if (!silent) showCodeErr('Pega primero el código que te mandaron.'); return; }
+  var r = readSlip(text);
+  if (!r.ok){
+    if (!silent) showCodeErr(r.reason === 'missing'
+      ? 'No encuentro el código. Empieza con IF2-. Copia el mensaje completo que te llegó.'
+      : 'El código está incompleto o se cortó al copiarlo. Cópialo otra vez entero.');
+    return;
+  }
+  showCodeErr('');
+  $('codeIn').value = '';
+  useSlip(r.slip, false);
+}
+$('openBtn').addEventListener('click', function(){ tryInput(false); });
+$('codeIn').addEventListener('input', function(){ if (this.value.indexOf(PREFIX) >= 0) tryInput(true); });
+
+$('demoBtn').addEventListener('click', function(){
+  var s = parseSlip(packSlip({ me: 'Ana', to: 'Carla', ideas: 'Una plantita de interior, una vela aromática', budget: '$200 (ejemplo)', date: '24 de diciembre' }));
+  useSlip(s, true);
+});
+
+async function reveal(){
+  if (view.busy) return;
+  view.busy = true;
+  var fold = $('foldBtn'), label = $('foldLabel');
+  var reduce = false;
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  if (!view.seen && !reduce && fold && label){
+    fold.setAttribute('aria-busy', 'true');
+    var letters = view.slip.to.replace(/\s+/g, '');
+    for (var k = 0; k < 14; k++){
+      var fake = '';
+      for (var j = 0; j < Math.max(3, letters.length); j++){
+        fake += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.charAt(Math.floor(Math.random() * 26));
+      }
+      label.textContent = fake;
+      await sleep(55 + k * k * 3);
+    }
+  }
+  view.seen = true; view.opened = true; view.busy = false;
+  renderStage();
+  focusSoon('slip');
+}
+
+function renderStage(){
+  var st = $('drawStage');
+  clear(st);
+  var s = view.slip;
+  if (!s) return;
+  if (view.demo){
+    st.appendChild(el('div', { class: 'summary' }, [
+      el('span', { class: 'tag tag-demo', text: 'Ejemplo' }),
+      el('span', { class: 'meta', text: 'Así se ve lo que le llega a cada quien' })
+    ]));
+  }
+  st.appendChild(el('div', { class: 'hello' }, [ el('p', { class: 'hello-t', text: 'Hola, ' + s.me + '.' }) ]));
+  if (!view.opened){
+    st.appendChild(el('button', { class: 'fold', id: 'foldBtn', type: 'button', 'aria-label': 'Destapar mi papelito', onclick: reveal }, [
+      el('span', { id: 'foldLabel', text: 'Toca para destapar' })
+    ]));
+    st.appendChild(el('p', { class: 'note', text: 'Antes de tocarlo, asegúrate de que nadie más esté viendo tu pantalla.' }));
+  } else {
+    var foot = [];
+    if (s.budget) foot.push('Presupuesto: ' + s.budget);
+    if (s.date) foot.push(s.date);
+    st.appendChild(el('div', { class: 'slip', id: 'slip', role: 'group', 'aria-label': 'Tu papelito', tabindex: '-1' }, [
+      el('p', { class: 'slip-k', text: 'Te tocó regalarle a' }),
+      el('p', { class: 'slip-name', text: s.to }),
+      el('p', { class: 'slip-k', text: 'Ideas que anotó' }),
+      el('p', { class: 'slip-ideas', text: s.ideas || 'No dejó ideas. Escoge algo que sepas que le gusta.' }),
+      foot.length ? el('p', { class: 'slip-foot', text: foot.join(' · ') }) : null
+    ]));
+    st.appendChild(el('div', { class: 'after-slip' }, [
+      el('p', { class: 'note', text: 'No le cuentes a nadie. La sorpresa también es parte del regalo.' }),
+      el('button', { class: 'btn btn-quiet', type: 'button', text: 'Taparlo', onclick: function(){ view.opened = false; renderStage(); focusSoon('foldBtn'); } })
+    ]));
+  }
+  st.appendChild(el('div', null, [
+    el('button', { class: 'btn-link', type: 'button', text: view.demo ? 'Salir del ejemplo' : 'Usar otro código', onclick: backToEntry })
+  ]));
+}
+
+/* ---------- Arranque ---------- */
+(function init(){
+  renderOrg();
+  var fromHash = null;
+  try {
+    var h = decodeURIComponent((location.hash || '').replace(/^#/, ''));
+    if (h.indexOf(PREFIX) >= 0){
+      var r = readSlip(h);
+      if (r.ok) fromHash = r.slip;
+    }
+  } catch (e) {}
+  if (fromHash){ useSlip(fromHash, false); return; }
+  showTab(org.people.length > 0 || org.slips.length > 0 ? 'organizar' : 'sacar');
+})();
+
+})();
+</script>
+</body>
+</html>
